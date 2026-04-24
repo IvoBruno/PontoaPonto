@@ -1,11 +1,22 @@
 package org.application.pontoaponto.services;
 
+import org.application.pontoaponto.entities.Funcionario;
+import org.application.pontoaponto.entities.RegistroPonto;
 import org.application.pontoaponto.entities.ResumoDiario;
+import org.application.pontoaponto.enums.StatusResumo;
+import org.application.pontoaponto.enums.TipoDivergencia;
+import org.application.pontoaponto.enums.TipoRegistro;
+import org.application.pontoaponto.repositories.FuncionarioRepository;
+import org.application.pontoaponto.repositories.RegistroPontoRepository;
 import org.application.pontoaponto.repositories.ResumoDiarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,10 +24,16 @@ import java.util.Optional;
 public class ResumoDiarioService {
 
     private final ResumoDiarioRepository repository;
+    private final FuncionarioRepository funcionarioRepository;
+    private final RegistroPontoRepository registroPontoRepository;
 
     @Autowired
-    public ResumoDiarioService(ResumoDiarioRepository repository) {
+    public ResumoDiarioService(ResumoDiarioRepository repository,
+                               FuncionarioRepository funcionarioRepository,
+                               RegistroPontoRepository registroPontoRepository) {
         this.repository = repository;
+        this.funcionarioRepository = funcionarioRepository;
+        this.registroPontoRepository = registroPontoRepository;
     }
 
     public List<ResumoDiario> findAll() {
@@ -44,10 +61,70 @@ public class ResumoDiarioService {
         return repository.save(entity);
     }
 
+    @Transactional
+    public ResumoDiario gerarResumoDiario(Long funcionarioId, LocalDate data) {
+        Funcionario funcionario = funcionarioRepository.findById(funcionarioId)
+                .orElseThrow(() -> new RuntimeException("Funcionário não encontrado"));
+
+        LocalDateTime inicioDia = data.atStartOfDay();
+        LocalDateTime fimDia = data.atTime(LocalTime.MAX);
+
+        List<RegistroPonto> registros = registroPontoRepository
+                .findByFuncionarioAndDataHoraBetweenOrderByDataHoraAsc(funcionario, inicioDia, fimDia);
+
+        int minutosTrabalhados = calcularMinutosTrabalhados(registros);
+        int cargaHorariaEsperada = funcionario.getEscalaTrabalho().getCargaHorariaMinutos();
+        int minutosDivergencia = minutosTrabalhados - cargaHorariaEsperada;
+
+        TipoDivergencia tipoDivergencia = determinarTipoDivergencia(minutosDivergencia, registros.isEmpty());
+
+        ResumoDiario resumo = repository.findByFuncionarioAndData(funcionario, data)
+                .orElse(new ResumoDiario());
+
+        resumo.setFuncionario(funcionario);
+        resumo.setData(data);
+        resumo.setMinutosTrabalhados(minutosTrabalhados);
+        resumo.setMinutosDivergencia(minutosDivergencia);
+        resumo.setTipoDivergencia(tipoDivergencia);
+        resumo.setStatus(StatusResumo.PROCESSADO);
+
+        return repository.save(resumo);
+    }
+
+    private int calcularMinutosTrabalhados(List<RegistroPonto> registros) {
+        long totalMinutos = 0;
+        LocalDateTime entrada = null;
+
+        for (RegistroPonto reg : registros) {
+            if (reg.getTipoRegistro() == TipoRegistro.ENTRADA || reg.getTipoRegistro() == TipoRegistro.RETORNO_PAUSA) {
+                entrada = reg.getDataHora();
+            } else if (entrada != null && (reg.getTipoRegistro() == TipoRegistro.SAIDA || reg.getTipoRegistro() == TipoRegistro.SAIDA_PAUSA)) {
+                totalMinutos += Duration.between(entrada, reg.getDataHora()).toMinutes();
+                entrada = null;
+            }
+        }
+
+        return (int) totalMinutos;
+    }
+
+    private TipoDivergencia determinarTipoDivergencia(int minutosDivergencia, boolean semRegistros) {
+        if (semRegistros) {
+            return TipoDivergencia.FALTA_INJUSTIFICADA;
+        }
+        if (minutosDivergencia > 0) {
+            return TipoDivergencia.HORA_EXTRA;
+        } else if (minutosDivergencia < 0) {
+            return TipoDivergencia.ATRASO; // Could also be SAIDA_ANTECIPADA, keeping it simple for now
+        }
+        return TipoDivergencia.REGULAR;
+    }
+
     private void updateData(ResumoDiario entity, ResumoDiario obj) {
         entity.setFuncionario(obj.getFuncionario());
+        entity.setData(obj.getData());
+        entity.setMinutosTrabalhados(obj.getMinutosTrabalhados());
         entity.setTipoDivergencia(obj.getTipoDivergencia());
+        entity.setMinutosDivergencia(obj.getMinutosDivergencia());
         entity.setStatus(obj.getStatus());
-        // minutosTrabalhados and minutosDivergencia don't have setters currently
     }
 }

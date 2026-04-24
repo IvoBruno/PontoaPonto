@@ -1,5 +1,6 @@
 package org.application.pontoaponto.controllers;
 
+import org.application.pontoaponto.dtos.FuncionarioDTO;
 import org.application.pontoaponto.entities.Funcionario;
 import org.application.pontoaponto.services.FuncionarioService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value = "/funcionarios")
@@ -22,24 +24,25 @@ public class FuncionarioController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Funcionario>> findAll() {
+    public ResponseEntity<List<FuncionarioDTO>> findAll() {
         List<Funcionario> list = service.findAll();
-        return ResponseEntity.ok().body(list);
+        List<FuncionarioDTO> listDto = list.stream().map(FuncionarioDTO::new).collect(Collectors.toList());
+        return ResponseEntity.ok().body(listDto);
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<Funcionario> findById(@PathVariable Long id) {
+    public ResponseEntity<FuncionarioDTO> findById(@PathVariable Long id) {
         return service.findById(id)
-                .map(obj -> ResponseEntity.ok().body(obj))
+                .map(obj -> ResponseEntity.ok().body(new FuncionarioDTO(obj)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<Funcionario> insert(@RequestBody Funcionario obj) {
+    public ResponseEntity<FuncionarioDTO> insert(@RequestBody Funcionario obj) {
         obj = service.insert(obj);
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getId()).toUri();
-        return ResponseEntity.created(uri).body(obj);
+        return ResponseEntity.created(uri).body(new FuncionarioDTO(obj));
     }
 
     @DeleteMapping(value = "/{id}")
@@ -49,8 +52,8 @@ public class FuncionarioController {
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<Funcionario> update(@PathVariable Long id, @RequestBody Funcionario obj) {
+    public ResponseEntity<FuncionarioDTO> update(@PathVariable Long id, @RequestBody Funcionario obj) {
         obj = service.update(id, obj);
-        return ResponseEntity.ok().body(obj);
+        return ResponseEntity.ok().body(new FuncionarioDTO(obj));
     }
 }

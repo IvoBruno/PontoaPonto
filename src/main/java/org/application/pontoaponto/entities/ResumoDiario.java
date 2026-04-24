@@ -6,6 +6,7 @@ import lombok.Setter;
 import org.application.pontoaponto.enums.StatusResumo;
 import org.application.pontoaponto.enums.TipoDivergencia;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
@@ -18,11 +19,13 @@ public class ResumoDiario implements Serializable {
    @ManyToOne
    @JoinColumn(name = "cd_func", nullable = false)
    private Funcionario funcionario;
-   @Getter
+   @Getter @Setter
+   private LocalDate data;
+   @Getter @Setter
    private int minutosTrabalhados;
    @Getter @Setter
    private TipoDivergencia tipoDivergencia = TipoDivergencia.REGULAR;
-   @Getter
+   @Getter @Setter
    private int minutosDivergencia;
    @Getter @Setter
    private StatusResumo status = StatusResumo.PENDENTE;
@@ -30,8 +33,9 @@ public class ResumoDiario implements Serializable {
    public ResumoDiario() {
    }
 
-   public ResumoDiario(Funcionario funcionario, StatusResumo status, int minutosDivergencia, TipoDivergencia tipoDivergencia, int minutosTrabalhados) {
+   public ResumoDiario(Funcionario funcionario, LocalDate data, StatusResumo status, int minutosDivergencia, TipoDivergencia tipoDivergencia, int minutosTrabalhados) {
       this.funcionario = funcionario;
+      this.data = data;
       this.status = status;
       this.minutosDivergencia = minutosDivergencia;
       this.tipoDivergencia = tipoDivergencia;

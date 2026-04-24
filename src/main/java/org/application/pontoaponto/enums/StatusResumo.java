@@ -3,7 +3,8 @@ package org.application.pontoaponto.enums;
 public enum StatusResumo {
    PENDENTE(1),
    APROVADO(2),
-   REPROVADO(3);
+   REPROVADO(3),
+   PROCESSADO(4);
 
    private int status;
    StatusResumo(int status) {

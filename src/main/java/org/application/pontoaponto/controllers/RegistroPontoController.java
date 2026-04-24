@@ -1,5 +1,6 @@
 package org.application.pontoaponto.controllers;
 
+import org.application.pontoaponto.dtos.RegistroPontoDTO;
 import org.application.pontoaponto.entities.RegistroPonto;
 import org.application.pontoaponto.services.RegistroPontoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +10,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value = "/registros-ponto")
@@ -22,24 +24,25 @@ public class RegistroPontoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<RegistroPonto>> findAll() {
+    public ResponseEntity<List<RegistroPontoDTO>> findAll() {
         List<RegistroPonto> list = service.findAll();
-        return ResponseEntity.ok().body(list);
+        List<RegistroPontoDTO> listDto = list.stream().map(RegistroPontoDTO::new).collect(Collectors.toList());
+        return ResponseEntity.ok().body(listDto);
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<RegistroPonto> findById(@PathVariable Long id) {
+    public ResponseEntity<RegistroPontoDTO> findById(@PathVariable Long id) {
         return service.findById(id)
-                .map(obj -> ResponseEntity.ok().body(obj))
+                .map(obj -> ResponseEntity.ok().body(new RegistroPontoDTO(obj)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<RegistroPonto> insert(@RequestBody RegistroPonto obj) {
+    public ResponseEntity<RegistroPontoDTO> insert(@RequestBody RegistroPonto obj) {
         obj = service.insert(obj);
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getId()).toUri();
-        return ResponseEntity.created(uri).body(obj);
+        return ResponseEntity.created(uri).body(new RegistroPontoDTO(obj));
     }
 
     @DeleteMapping(value = "/{id}")
@@ -49,8 +52,8 @@ public class RegistroPontoController {
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<RegistroPonto> update(@PathVariable Long id, @RequestBody RegistroPonto obj) {
+    public ResponseEntity<RegistroPontoDTO> update(@PathVariable Long id, @RequestBody RegistroPonto obj) {
         obj = service.update(id, obj);
-        return ResponseEntity.ok().body(obj);
+        return ResponseEntity.ok().body(new RegistroPontoDTO(obj));
     }
 }
