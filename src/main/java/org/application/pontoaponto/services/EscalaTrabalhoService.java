@@ -46,8 +46,6 @@ public class EscalaTrabalhoService {
 
     private void updateData(EscalaTrabalho entity, EscalaTrabalho obj) {
         entity.setDescricao(obj.getDescricao());
-        entity.setHoraEntradaEsperada(obj.getHoraEntradaEsperada());
-        entity.setHoraSaidaEsperada(obj.getHoraSaidaEsperada());
         entity.setCargaHorariaMinutos(obj.getCargaHorariaMinutos());
         entity.setMinutosTolerancia(obj.getMinutosTolerancia());
     }

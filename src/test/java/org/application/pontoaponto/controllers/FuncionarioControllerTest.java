@@ -15,7 +15,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,7 +38,7 @@ public class FuncionarioControllerTest {
 
     @BeforeEach
     void setUp() {
-        escala = new EscalaTrabalho("Escala 8h", LocalTime.of(8, 0), LocalTime.of(17, 0), 480, 10);
+        escala = new EscalaTrabalho("Escala 8h", 480, 10);
         funcionario = new Funcionario("João Silva", "MAT001", escala);
         // Using reflection or assuming ID is set for tests if needed, 
         // but service mocks usually handle this.

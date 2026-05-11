@@ -38,8 +38,8 @@ public class TestConfig implements CommandLineRunner {
     public void run(String... args) throws Exception {
 
         // 1. Seed Escalas
-        EscalaTrabalho e1 = new EscalaTrabalho("Escala Padrão 8h", LocalTime.of(8, 0), LocalTime.of(17, 0), 480, 10);
-        EscalaTrabalho e2 = new EscalaTrabalho("Escala Reduzida 6h", LocalTime.of(9, 0), LocalTime.of(15, 0), 360, 5);
+        EscalaTrabalho e1 = new EscalaTrabalho("Escala Padrão 8h", 480, 10);
+        EscalaTrabalho e2 = new EscalaTrabalho("Escala Reduzida 6h", 360, 5);
         escalaTrabalhoRepository.saveAll(Arrays.asList(e1, e2));
 
         // 2. Seed Funcionários

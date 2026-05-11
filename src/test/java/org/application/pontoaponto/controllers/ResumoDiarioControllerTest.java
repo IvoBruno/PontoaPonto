@@ -16,7 +16,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -36,7 +35,7 @@ public class ResumoDiarioControllerTest {
 
     @BeforeEach
     void setUp() {
-        EscalaTrabalho escala = new EscalaTrabalho("Escala 8h", LocalTime.of(8, 0), LocalTime.of(17, 0), 480, 10);
+        EscalaTrabalho escala = new EscalaTrabalho("Escala 8h", 480, 10);
         funcionario = new Funcionario("João Silva", "MAT001", escala);
         resumo = new ResumoDiario(funcionario, LocalDate.now(), StatusResumo.PROCESSADO, 0, TipoDivergencia.REGULAR, 480);
     }
