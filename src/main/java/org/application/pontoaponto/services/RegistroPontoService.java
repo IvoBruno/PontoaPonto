@@ -2,10 +2,8 @@ package org.application.pontoaponto.services;
 
 import org.application.pontoaponto.entities.RegistroPonto;
 import org.application.pontoaponto.repositories.RegistroPontoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -14,7 +12,6 @@ public class RegistroPontoService {
 
     private final RegistroPontoRepository repository;
 
-    @Autowired
     public RegistroPontoService(RegistroPontoRepository repository) {
         this.repository = repository;
     }

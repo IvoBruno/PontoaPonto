@@ -9,10 +9,8 @@ import org.application.pontoaponto.enums.TipoRegistro;
 import org.application.pontoaponto.repositories.FuncionarioRepository;
 import org.application.pontoaponto.repositories.RegistroPontoRepository;
 import org.application.pontoaponto.repositories.ResumoDiarioRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -27,7 +25,6 @@ public class ResumoDiarioService {
     private final FuncionarioRepository funcionarioRepository;
     private final RegistroPontoRepository registroPontoRepository;
 
-    @Autowired
     public ResumoDiarioService(ResumoDiarioRepository repository,
                                FuncionarioRepository funcionarioRepository,
                                RegistroPontoRepository registroPontoRepository) {

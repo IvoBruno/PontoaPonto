@@ -2,7 +2,6 @@ package org.application.pontoaponto.services;
 
 import org.application.pontoaponto.entities.EscalaTrabalho;
 import org.application.pontoaponto.repositories.EscalaTrabalhoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,7 +13,6 @@ public class EscalaTrabalhoService {
 
     private final EscalaTrabalhoRepository repository;
 
-    @Autowired
     public EscalaTrabalhoService(EscalaTrabalhoRepository repository) {
         this.repository = repository;
     }

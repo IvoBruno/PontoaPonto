@@ -3,11 +3,9 @@ package org.application.pontoaponto.controllers;
 import org.application.pontoaponto.dtos.EscalaTrabalhoDTO;
 import org.application.pontoaponto.entities.EscalaTrabalho;
 import org.application.pontoaponto.services.EscalaTrabalhoService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
 import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,7 +16,6 @@ public class EscalaTrabalhoController {
 
     private final EscalaTrabalhoService service;
 
-    @Autowired
     public EscalaTrabalhoController(EscalaTrabalhoService service) {
         this.service = service;
     }

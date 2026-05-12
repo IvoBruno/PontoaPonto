@@ -3,11 +3,9 @@ package org.application.pontoaponto.controllers;
 import org.application.pontoaponto.dtos.FuncionarioDTO;
 import org.application.pontoaponto.entities.Funcionario;
 import org.application.pontoaponto.services.FuncionarioService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
 import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,7 +16,6 @@ public class FuncionarioController {
 
     private final FuncionarioService service;
 
-    @Autowired
     public FuncionarioController(FuncionarioService service) {
         this.service = service;
     }

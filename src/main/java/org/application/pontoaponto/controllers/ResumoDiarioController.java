@@ -3,12 +3,10 @@ package org.application.pontoaponto.controllers;
 import org.application.pontoaponto.dtos.ResumoDiarioDTO;
 import org.application.pontoaponto.entities.ResumoDiario;
 import org.application.pontoaponto.services.ResumoDiarioService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.List;
@@ -20,7 +18,6 @@ public class ResumoDiarioController {
 
     private final ResumoDiarioService service;
 
-    @Autowired
     public ResumoDiarioController(ResumoDiarioService service) {
         this.service = service;
     }
