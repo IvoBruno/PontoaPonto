@@ -3,6 +3,9 @@ package org.application.pontoaponto.controllers;
 import org.application.pontoaponto.dtos.EscalaTrabalhoDTO;
 import org.application.pontoaponto.entities.EscalaTrabalho;
 import org.application.pontoaponto.services.EscalaTrabalhoService;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -21,16 +24,29 @@ public class EscalaTrabalhoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<EscalaTrabalhoDTO>> findAll() {
+    public ResponseEntity<CollectionModel<EntityModel<EscalaTrabalhoDTO>>> findAll() {
         List<EscalaTrabalho> list = service.findAll();
-        List<EscalaTrabalhoDTO> listDto = list.stream().map(EscalaTrabalhoDTO::new).collect(Collectors.toList());
-        return ResponseEntity.ok().body(listDto);
+        List<EntityModel<EscalaTrabalhoDTO>> listModel = list.stream()
+                .map(obj -> {
+                    EscalaTrabalhoDTO dto = new EscalaTrabalhoDTO(obj);
+                    return EntityModel.of(dto,
+                            linkTo(methodOn(EscalaTrabalhoController.class).findById(dto.id())).withSelfRel());
+                })
+                .collect(Collectors.toList());
+        
+        return ResponseEntity.ok().body(CollectionModel.of(listModel,
+                linkTo(methodOn(EscalaTrabalhoController.class).findAll()).withSelfRel()));
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<EscalaTrabalhoDTO> findById(@PathVariable Long id) {
+    public ResponseEntity<EntityModel<EscalaTrabalhoDTO>> findById(@PathVariable Long id) {
         return service.findById(id)
-                .map(obj -> ResponseEntity.ok().body(new EscalaTrabalhoDTO(obj)))
+                .map(obj -> {
+                    EscalaTrabalhoDTO dto = new EscalaTrabalhoDTO(obj);
+                    return ResponseEntity.ok().body(EntityModel.of(dto,
+                            linkTo(methodOn(EscalaTrabalhoController.class).findById(id)).withSelfRel(),
+                            linkTo(methodOn(EscalaTrabalhoController.class).findAll()).withRel("all-escalas")));
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 

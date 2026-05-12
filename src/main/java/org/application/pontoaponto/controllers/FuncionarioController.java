@@ -3,6 +3,9 @@ package org.application.pontoaponto.controllers;
 import org.application.pontoaponto.dtos.FuncionarioDTO;
 import org.application.pontoaponto.entities.Funcionario;
 import org.application.pontoaponto.services.FuncionarioService;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -21,16 +24,29 @@ public class FuncionarioController {
     }
 
     @GetMapping
-    public ResponseEntity<List<FuncionarioDTO>> findAll() {
+    public ResponseEntity<CollectionModel<EntityModel<FuncionarioDTO>>> findAll() {
         List<Funcionario> list = service.findAll();
-        List<FuncionarioDTO> listDto = list.stream().map(FuncionarioDTO::new).collect(Collectors.toList());
-        return ResponseEntity.ok().body(listDto);
+        List<EntityModel<FuncionarioDTO>> listModel = list.stream()
+                .map(obj -> {
+                    FuncionarioDTO dto = new FuncionarioDTO(obj);
+                    return EntityModel.of(dto,
+                            linkTo(methodOn(FuncionarioController.class).findById(dto.id())).withSelfRel());
+                })
+                .collect(Collectors.toList());
+        
+        return ResponseEntity.ok().body(CollectionModel.of(listModel,
+                linkTo(methodOn(FuncionarioController.class).findAll()).withSelfRel()));
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<FuncionarioDTO> findById(@PathVariable Long id) {
+    public ResponseEntity<EntityModel<FuncionarioDTO>> findById(@PathVariable Long id) {
         return service.findById(id)
-                .map(obj -> ResponseEntity.ok().body(new FuncionarioDTO(obj)))
+                .map(obj -> {
+                    FuncionarioDTO dto = new FuncionarioDTO(obj);
+                    return ResponseEntity.ok().body(EntityModel.of(dto,
+                            linkTo(methodOn(FuncionarioController.class).findById(id)).withSelfRel(),
+                            linkTo(methodOn(FuncionarioController.class).findAll()).withRel("all-funcionarios")));
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 

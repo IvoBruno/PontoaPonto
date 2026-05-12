@@ -4,6 +4,9 @@ import org.application.pontoaponto.dtos.ResumoDiarioDTO;
 import org.application.pontoaponto.entities.ResumoDiario;
 import org.application.pontoaponto.services.ResumoDiarioService;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.hateoas.CollectionModel;
+import org.springframework.hateoas.EntityModel;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -23,16 +26,29 @@ public class ResumoDiarioController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ResumoDiarioDTO>> findAll() {
+    public ResponseEntity<CollectionModel<EntityModel<ResumoDiarioDTO>>> findAll() {
         List<ResumoDiario> list = service.findAll();
-        List<ResumoDiarioDTO> listDto = list.stream().map(ResumoDiarioDTO::new).collect(Collectors.toList());
-        return ResponseEntity.ok().body(listDto);
+        List<EntityModel<ResumoDiarioDTO>> listModel = list.stream()
+                .map(obj -> {
+                    ResumoDiarioDTO dto = new ResumoDiarioDTO(obj);
+                    return EntityModel.of(dto,
+                            linkTo(methodOn(ResumoDiarioController.class).findById(dto.id())).withSelfRel());
+                })
+                .collect(Collectors.toList());
+        
+        return ResponseEntity.ok().body(CollectionModel.of(listModel,
+                linkTo(methodOn(ResumoDiarioController.class).findAll()).withSelfRel()));
     }
 
     @GetMapping(value = "/{id}")
-    public ResponseEntity<ResumoDiarioDTO> findById(@PathVariable Long id) {
+    public ResponseEntity<EntityModel<ResumoDiarioDTO>> findById(@PathVariable Long id) {
         return service.findById(id)
-                .map(obj -> ResponseEntity.ok().body(new ResumoDiarioDTO(obj)))
+                .map(obj -> {
+                    ResumoDiarioDTO dto = new ResumoDiarioDTO(obj);
+                    return ResponseEntity.ok().body(EntityModel.of(dto,
+                            linkTo(methodOn(ResumoDiarioController.class).findById(id)).withSelfRel(),
+                            linkTo(methodOn(ResumoDiarioController.class).findAll()).withRel("all-resumos")));
+                })
                 .orElse(ResponseEntity.notFound().build());
     }
 
