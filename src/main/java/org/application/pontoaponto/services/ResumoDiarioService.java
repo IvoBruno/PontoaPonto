@@ -9,8 +9,12 @@ import org.application.pontoaponto.enums.TipoRegistro;
 import org.application.pontoaponto.repositories.FuncionarioRepository;
 import org.application.pontoaponto.repositories.RegistroPontoRepository;
 import org.application.pontoaponto.repositories.ResumoDiarioRepository;
+import org.application.pontoaponto.services.exceptions.DatabaseException;
+import org.application.pontoaponto.services.exceptions.ResourceNotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.EntityNotFoundException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,8 +41,9 @@ public class ResumoDiarioService {
         return repository.findAll(pageable);
     }
 
-    public Optional<ResumoDiario> findById(Long id) {
-        return repository.findById(id);
+    public ResumoDiario findById(Long id) {
+        Optional<ResumoDiario> obj = repository.findById(id);
+        return obj.orElseThrow(() -> new ResourceNotFoundException(id));
     }
 
     @Transactional
@@ -48,20 +53,31 @@ public class ResumoDiarioService {
 
     @Transactional
     public void delete(Long id) {
-        repository.deleteById(id);
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException(id);
+        }
+        try {
+            repository.deleteById(id);
+        } catch (DataIntegrityViolationException e) {
+            throw new DatabaseException(e.getMessage());
+        }
     }
 
     @Transactional
     public ResumoDiario update(Long id, ResumoDiario obj) {
-        ResumoDiario entity = repository.getReferenceById(id);
-        updateData(entity, obj);
-        return repository.save(entity);
+        try {
+            ResumoDiario entity = repository.getReferenceById(id);
+            updateData(entity, obj);
+            return repository.save(entity);
+        } catch (EntityNotFoundException e) {
+            throw new ResourceNotFoundException(id);
+        }
     }
 
     @Transactional
     public ResumoDiario gerarResumoDiario(Long funcionarioId, LocalDate data) {
         Funcionario funcionario = funcionarioRepository.findById(funcionarioId)
-                .orElseThrow(() -> new RuntimeException("Funcionário não encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException(funcionarioId));
 
         LocalDateTime inicioDia = data.atStartOfDay();
         LocalDateTime fimDia = data.atTime(LocalTime.MAX);

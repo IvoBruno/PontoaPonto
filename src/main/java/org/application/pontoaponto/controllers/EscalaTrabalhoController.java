@@ -40,14 +40,11 @@ public class EscalaTrabalhoController {
 
     @GetMapping(value = "/{id}")
     public ResponseEntity<EntityModel<EscalaTrabalhoDTO>> findById(@PathVariable Long id) {
-        return service.findById(id)
-                .map(obj -> {
-                    EscalaTrabalhoDTO dto = new EscalaTrabalhoDTO(obj);
-                    return ResponseEntity.ok(EntityModel.of(dto,
-                            linkTo(methodOn(EscalaTrabalhoController.class).findById(id)).withSelfRel(),
-                            linkTo(EscalaTrabalhoController.class).withRel("all-escalas")));
-                })
-                .orElse(ResponseEntity.notFound().build());
+        EscalaTrabalho obj = service.findById(id);
+        EscalaTrabalhoDTO dto = new EscalaTrabalhoDTO(obj);
+        return ResponseEntity.ok(EntityModel.of(dto,
+                linkTo(methodOn(EscalaTrabalhoController.class).findById(id)).withSelfRel(),
+                linkTo(EscalaTrabalhoController.class).withRel("all-escalas")));
     }
 
     @PostMapping

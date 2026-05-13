@@ -2,8 +2,12 @@ package org.application.pontoaponto.services;
 
 import org.application.pontoaponto.entities.EscalaTrabalho;
 import org.application.pontoaponto.repositories.EscalaTrabalhoRepository;
+import org.application.pontoaponto.services.exceptions.DatabaseException;
+import org.application.pontoaponto.services.exceptions.ResourceNotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.EntityNotFoundException;
 import java.util.Optional;
 
 @Service
@@ -19,8 +23,9 @@ public class EscalaTrabalhoService {
         return repository.findAll(pageable);
     }
 
-    public Optional<EscalaTrabalho> findById(Long id) {
-        return repository.findById(id);
+    public EscalaTrabalho findById(Long id) {
+        Optional<EscalaTrabalho> obj = repository.findById(id);
+        return obj.orElseThrow(() -> new ResourceNotFoundException(id));
     }
 
     @Transactional
@@ -30,14 +35,25 @@ public class EscalaTrabalhoService {
 
     @Transactional
     public void delete(Long id) {
-        repository.deleteById(id);
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException(id);
+        }
+        try {
+            repository.deleteById(id);
+        } catch (DataIntegrityViolationException e) {
+            throw new DatabaseException(e.getMessage());
+        }
     }
 
     @Transactional
     public EscalaTrabalho update(Long id, EscalaTrabalho obj) {
-        EscalaTrabalho entity = repository.getReferenceById(id);
-        updateData(entity, obj);
-        return repository.save(entity);
+        try {
+            EscalaTrabalho entity = repository.getReferenceById(id);
+            updateData(entity, obj);
+            return repository.save(entity);
+        } catch (EntityNotFoundException e) {
+            throw new ResourceNotFoundException(id);
+        }
     }
 
     private void updateData(EscalaTrabalho entity, EscalaTrabalho obj) {

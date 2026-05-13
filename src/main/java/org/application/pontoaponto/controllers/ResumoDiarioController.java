@@ -42,14 +42,11 @@ public class ResumoDiarioController {
 
     @GetMapping(value = "/{id}")
     public ResponseEntity<EntityModel<ResumoDiarioDTO>> findById(@PathVariable Long id) {
-        return service.findById(id)
-                .map(obj -> {
-                    ResumoDiarioDTO dto = new ResumoDiarioDTO(obj);
-                    return ResponseEntity.ok(EntityModel.of(dto,
-                            linkTo(methodOn(ResumoDiarioController.class).findById(id)).withSelfRel(),
-                            linkTo(ResumoDiarioController.class).withRel("all-resumos")));
-                })
-                .orElse(ResponseEntity.notFound().build());
+        ResumoDiario obj = service.findById(id);
+        ResumoDiarioDTO dto = new ResumoDiarioDTO(obj);
+        return ResponseEntity.ok(EntityModel.of(dto,
+                linkTo(methodOn(ResumoDiarioController.class).findById(id)).withSelfRel(),
+                linkTo(ResumoDiarioController.class).withRel("all-resumos")));
     }
 
     @PostMapping(value = "/processar/{funcionarioId}/{data}")

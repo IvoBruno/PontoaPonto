@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.application.pontoaponto.entities.EscalaTrabalho;
 import org.application.pontoaponto.entities.Funcionario;
 import org.application.pontoaponto.services.FuncionarioService;
+import org.application.pontoaponto.services.exceptions.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -14,7 +15,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -38,8 +38,6 @@ public class FuncionarioControllerTest {
     void setUp() {
         escala = new EscalaTrabalho("Escala 8h", 480, 10);
         funcionario = new Funcionario("João Silva", "MAT001", escala);
-        // Using reflection or assuming ID is set for tests if needed, 
-        // but service mocks usually handle this.
     }
 
     @Test
@@ -56,7 +54,7 @@ public class FuncionarioControllerTest {
 
     @Test
     void findByIdShouldReturnFuncionarioWhenIdExists() throws Exception {
-        Mockito.when(service.findById(1L)).thenReturn(Optional.of(funcionario));
+        Mockito.when(service.findById(1L)).thenReturn(funcionario);
 
         mockMvc.perform(get("/funcionarios/1")
                 .accept(MediaType.APPLICATION_JSON))
@@ -66,11 +64,13 @@ public class FuncionarioControllerTest {
 
     @Test
     void findByIdShouldReturnNotFoundWhenIdDoesNotExist() throws Exception {
-        Mockito.when(service.findById(2L)).thenReturn(Optional.empty());
+        Mockito.when(service.findById(2L)).thenThrow(new ResourceNotFoundException(2L));
 
         mockMvc.perform(get("/funcionarios/2")
                 .accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("Resource not found"))
+                .andExpect(jsonPath("$.message").value("Resource not found. Id 2"));
     }
 
     @Test

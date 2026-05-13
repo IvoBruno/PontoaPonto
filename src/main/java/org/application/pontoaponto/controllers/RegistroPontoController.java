@@ -40,14 +40,11 @@ public class RegistroPontoController {
 
     @GetMapping(value = "/{id}")
     public ResponseEntity<EntityModel<RegistroPontoDTO>> findById(@PathVariable Long id) {
-        return service.findById(id)
-                .map(obj -> {
-                    RegistroPontoDTO dto = new RegistroPontoDTO(obj);
-                    return ResponseEntity.ok(EntityModel.of(dto,
-                            linkTo(methodOn(RegistroPontoController.class).findById(id)).withSelfRel(),
-                            linkTo(RegistroPontoController.class).withRel("all-registros")));
-                })
-                .orElse(ResponseEntity.notFound().build());
+        RegistroPonto obj = service.findById(id);
+        RegistroPontoDTO dto = new RegistroPontoDTO(obj);
+        return ResponseEntity.ok(EntityModel.of(dto,
+                linkTo(methodOn(RegistroPontoController.class).findById(id)).withSelfRel(),
+                linkTo(RegistroPontoController.class).withRel("all-registros")));
     }
 
     @PostMapping

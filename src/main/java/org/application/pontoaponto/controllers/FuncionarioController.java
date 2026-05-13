@@ -40,14 +40,11 @@ public class FuncionarioController {
 
     @GetMapping(value = "/{id}")
     public ResponseEntity<EntityModel<FuncionarioDTO>> findById(@PathVariable Long id) {
-        return service.findById(id)
-                .map(obj -> {
-                    FuncionarioDTO dto = new FuncionarioDTO(obj);
-                    return ResponseEntity.ok(EntityModel.of(dto,
-                            linkTo(methodOn(FuncionarioController.class).findById(id)).withSelfRel(),
-                            linkTo(FuncionarioController.class).withRel("all-funcionarios")));
-                })
-                .orElse(ResponseEntity.notFound().build());
+        Funcionario obj = service.findById(id);
+        FuncionarioDTO dto = new FuncionarioDTO(obj);
+        return ResponseEntity.ok(EntityModel.of(dto,
+                linkTo(methodOn(FuncionarioController.class).findById(id)).withSelfRel(),
+                linkTo(FuncionarioController.class).withRel("all-funcionarios")));
     }
 
     @PostMapping
