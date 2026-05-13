@@ -33,8 +33,8 @@ public class ResumoDiarioService {
         this.registroPontoRepository = registroPontoRepository;
     }
 
-    public List<ResumoDiario> findAll() {
-        return repository.findAll();
+    public org.springframework.data.domain.Page<ResumoDiario> findAll(org.springframework.data.domain.Pageable pageable) {
+        return repository.findAll(pageable);
     }
 
     public Optional<ResumoDiario> findById(Long id) {

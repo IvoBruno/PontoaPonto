@@ -3,15 +3,16 @@ package org.application.pontoaponto.controllers;
 import org.application.pontoaponto.dtos.EscalaTrabalhoDTO;
 import org.application.pontoaponto.entities.EscalaTrabalho;
 import org.application.pontoaponto.services.EscalaTrabalhoService;
-import org.springframework.hateoas.CollectionModel;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value = "/escalas")
@@ -24,18 +25,17 @@ public class EscalaTrabalhoController {
     }
 
     @GetMapping
-    public ResponseEntity<CollectionModel<EntityModel<EscalaTrabalhoDTO>>> findAll() {
-        List<EscalaTrabalho> list = service.findAll();
-        List<EntityModel<EscalaTrabalhoDTO>> listModel = list.stream()
-                .map(obj -> {
-                    EscalaTrabalhoDTO dto = new EscalaTrabalhoDTO(obj);
-                    return EntityModel.of(dto,
-                            linkTo(methodOn(EscalaTrabalhoController.class).findById(dto.id())).withSelfRel());
-                })
-                .collect(Collectors.toList());
+    @SuppressWarnings("null")
+    public ResponseEntity<PagedModel<EntityModel<EscalaTrabalhoDTO>>> findAll(
+            Pageable pageable, 
+            PagedResourcesAssembler<EscalaTrabalho> assembler) {
+        Page<EscalaTrabalho> page = service.findAll(pageable);
         
-        return ResponseEntity.ok().body(CollectionModel.of(listModel,
-                linkTo(methodOn(EscalaTrabalhoController.class).findAll()).withSelfRel()));
+        PagedModel<EntityModel<EscalaTrabalhoDTO>> pagedModel = assembler.toModel(page, 
+                obj -> EntityModel.of(new EscalaTrabalhoDTO(obj),
+                        linkTo(methodOn(EscalaTrabalhoController.class).findById(obj.getId())).withSelfRel()));
+        
+        return ResponseEntity.ok(pagedModel);
     }
 
     @GetMapping(value = "/{id}")
@@ -43,9 +43,9 @@ public class EscalaTrabalhoController {
         return service.findById(id)
                 .map(obj -> {
                     EscalaTrabalhoDTO dto = new EscalaTrabalhoDTO(obj);
-                    return ResponseEntity.ok().body(EntityModel.of(dto,
+                    return ResponseEntity.ok(EntityModel.of(dto,
                             linkTo(methodOn(EscalaTrabalhoController.class).findById(id)).withSelfRel(),
-                            linkTo(methodOn(EscalaTrabalhoController.class).findAll()).withRel("all-escalas")));
+                            linkTo(EscalaTrabalhoController.class).withRel("all-escalas")));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

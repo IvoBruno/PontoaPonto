@@ -4,7 +4,6 @@ import org.application.pontoaponto.entities.Funcionario;
 import org.application.pontoaponto.repositories.FuncionarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -16,8 +15,8 @@ public class FuncionarioService {
         this.repository = repository;
     }
 
-    public List<Funcionario> findAll() {
-        return repository.findAll();
+    public org.springframework.data.domain.Page<Funcionario> findAll(org.springframework.data.domain.Pageable pageable) {
+        return repository.findAll(pageable);
     }
 
     public Optional<Funcionario> findById(Long id) {

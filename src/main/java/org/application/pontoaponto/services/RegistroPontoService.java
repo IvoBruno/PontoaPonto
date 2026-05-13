@@ -4,7 +4,6 @@ import org.application.pontoaponto.entities.RegistroPonto;
 import org.application.pontoaponto.repositories.RegistroPontoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -16,8 +15,8 @@ public class RegistroPontoService {
         this.repository = repository;
     }
 
-    public List<RegistroPonto> findAll() {
-        return repository.findAll();
+    public org.springframework.data.domain.Page<RegistroPonto> findAll(org.springframework.data.domain.Pageable pageable) {
+        return repository.findAll(pageable);
     }
 
     public Optional<RegistroPonto> findById(Long id) {

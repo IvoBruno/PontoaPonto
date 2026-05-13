@@ -4,8 +4,6 @@ import org.application.pontoaponto.entities.EscalaTrabalho;
 import org.application.pontoaponto.repositories.EscalaTrabalhoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -17,8 +15,8 @@ public class EscalaTrabalhoService {
         this.repository = repository;
     }
 
-    public List<EscalaTrabalho> findAll() {
-        return repository.findAll();
+    public org.springframework.data.domain.Page<EscalaTrabalho> findAll(org.springframework.data.domain.Pageable pageable) {
+        return repository.findAll(pageable);
     }
 
     public Optional<EscalaTrabalho> findById(Long id) {

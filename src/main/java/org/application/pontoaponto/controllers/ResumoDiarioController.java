@@ -3,17 +3,18 @@ package org.application.pontoaponto.controllers;
 import org.application.pontoaponto.dtos.ResumoDiarioDTO;
 import org.application.pontoaponto.entities.ResumoDiario;
 import org.application.pontoaponto.services.ResumoDiarioService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.time.LocalDate;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value = "/resumos-diarios")
@@ -26,18 +27,17 @@ public class ResumoDiarioController {
     }
 
     @GetMapping
-    public ResponseEntity<CollectionModel<EntityModel<ResumoDiarioDTO>>> findAll() {
-        List<ResumoDiario> list = service.findAll();
-        List<EntityModel<ResumoDiarioDTO>> listModel = list.stream()
-                .map(obj -> {
-                    ResumoDiarioDTO dto = new ResumoDiarioDTO(obj);
-                    return EntityModel.of(dto,
-                            linkTo(methodOn(ResumoDiarioController.class).findById(dto.id())).withSelfRel());
-                })
-                .collect(Collectors.toList());
+    @SuppressWarnings("null")
+    public ResponseEntity<PagedModel<EntityModel<ResumoDiarioDTO>>> findAll(
+            Pageable pageable, 
+            PagedResourcesAssembler<ResumoDiario> assembler) {
+        Page<ResumoDiario> page = service.findAll(pageable);
         
-        return ResponseEntity.ok().body(CollectionModel.of(listModel,
-                linkTo(methodOn(ResumoDiarioController.class).findAll()).withSelfRel()));
+        PagedModel<EntityModel<ResumoDiarioDTO>> pagedModel = assembler.toModel(page, 
+                obj -> EntityModel.of(new ResumoDiarioDTO(obj),
+                        linkTo(methodOn(ResumoDiarioController.class).findById(obj.getId())).withSelfRel()));
+        
+        return ResponseEntity.ok(pagedModel);
     }
 
     @GetMapping(value = "/{id}")
@@ -45,9 +45,9 @@ public class ResumoDiarioController {
         return service.findById(id)
                 .map(obj -> {
                     ResumoDiarioDTO dto = new ResumoDiarioDTO(obj);
-                    return ResponseEntity.ok().body(EntityModel.of(dto,
+                    return ResponseEntity.ok(EntityModel.of(dto,
                             linkTo(methodOn(ResumoDiarioController.class).findById(id)).withSelfRel(),
-                            linkTo(methodOn(ResumoDiarioController.class).findAll()).withRel("all-resumos")));
+                            linkTo(ResumoDiarioController.class).withRel("all-resumos")));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

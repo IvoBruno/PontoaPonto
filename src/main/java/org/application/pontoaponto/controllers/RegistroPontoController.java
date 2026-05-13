@@ -3,15 +3,16 @@ package org.application.pontoaponto.controllers;
 import org.application.pontoaponto.dtos.RegistroPontoDTO;
 import org.application.pontoaponto.entities.RegistroPonto;
 import org.application.pontoaponto.services.RegistroPontoService;
-import org.springframework.hateoas.CollectionModel;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value = "/registros-ponto")
@@ -24,18 +25,17 @@ public class RegistroPontoController {
     }
 
     @GetMapping
-    public ResponseEntity<CollectionModel<EntityModel<RegistroPontoDTO>>> findAll() {
-        List<RegistroPonto> list = service.findAll();
-        List<EntityModel<RegistroPontoDTO>> listModel = list.stream()
-                .map(obj -> {
-                    RegistroPontoDTO dto = new RegistroPontoDTO(obj);
-                    return EntityModel.of(dto,
-                            linkTo(methodOn(RegistroPontoController.class).findById(dto.id())).withSelfRel());
-                })
-                .collect(Collectors.toList());
+    @SuppressWarnings("null")
+    public ResponseEntity<PagedModel<EntityModel<RegistroPontoDTO>>> findAll(
+            Pageable pageable, 
+            PagedResourcesAssembler<RegistroPonto> assembler) {
+        Page<RegistroPonto> page = service.findAll(pageable);
         
-        return ResponseEntity.ok().body(CollectionModel.of(listModel,
-                linkTo(methodOn(RegistroPontoController.class).findAll()).withSelfRel()));
+        PagedModel<EntityModel<RegistroPontoDTO>> pagedModel = assembler.toModel(page, 
+                obj -> EntityModel.of(new RegistroPontoDTO(obj),
+                        linkTo(methodOn(RegistroPontoController.class).findById(obj.getId())).withSelfRel()));
+        
+        return ResponseEntity.ok(pagedModel);
     }
 
     @GetMapping(value = "/{id}")
@@ -43,9 +43,9 @@ public class RegistroPontoController {
         return service.findById(id)
                 .map(obj -> {
                     RegistroPontoDTO dto = new RegistroPontoDTO(obj);
-                    return ResponseEntity.ok().body(EntityModel.of(dto,
+                    return ResponseEntity.ok(EntityModel.of(dto,
                             linkTo(methodOn(RegistroPontoController.class).findById(id)).withSelfRel(),
-                            linkTo(methodOn(RegistroPontoController.class).findAll()).withRel("all-registros")));
+                            linkTo(RegistroPontoController.class).withRel("all-registros")));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

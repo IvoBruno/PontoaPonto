@@ -44,13 +44,14 @@ public class FuncionarioControllerTest {
 
     @Test
     void findAllShouldReturnList() throws Exception {
-        Mockito.when(service.findAll()).thenReturn(List.of(funcionario));
+        Mockito.when(service.findAll(Mockito.any(org.springframework.data.domain.Pageable.class)))
+                .thenReturn(new org.springframework.data.domain.PageImpl<>(List.of(funcionario)));
 
         mockMvc.perform(get("/funcionarios")
                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].nome").value("João Silva"))
-                .andExpect(jsonPath("$[0].matricula").value("MAT001"));
+                .andExpect(jsonPath("$._embedded.funcionarioDTOList[0].nome").value("João Silva"))
+                .andExpect(jsonPath("$._embedded.funcionarioDTOList[0].matricula").value("MAT001"));
     }
 
     @Test

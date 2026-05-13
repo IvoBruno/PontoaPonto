@@ -3,15 +3,16 @@ package org.application.pontoaponto.controllers;
 import org.application.pontoaponto.dtos.FuncionarioDTO;
 import org.application.pontoaponto.entities.Funcionario;
 import org.application.pontoaponto.services.FuncionarioService;
-import org.springframework.hateoas.CollectionModel;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.PagedModel;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value = "/funcionarios")
@@ -24,18 +25,17 @@ public class FuncionarioController {
     }
 
     @GetMapping
-    public ResponseEntity<CollectionModel<EntityModel<FuncionarioDTO>>> findAll() {
-        List<Funcionario> list = service.findAll();
-        List<EntityModel<FuncionarioDTO>> listModel = list.stream()
-                .map(obj -> {
-                    FuncionarioDTO dto = new FuncionarioDTO(obj);
-                    return EntityModel.of(dto,
-                            linkTo(methodOn(FuncionarioController.class).findById(dto.id())).withSelfRel());
-                })
-                .collect(Collectors.toList());
+    @SuppressWarnings("null")
+    public ResponseEntity<PagedModel<EntityModel<FuncionarioDTO>>> findAll(
+            Pageable pageable, 
+            PagedResourcesAssembler<Funcionario> assembler) {
+        Page<Funcionario> page = service.findAll(pageable);
         
-        return ResponseEntity.ok().body(CollectionModel.of(listModel,
-                linkTo(methodOn(FuncionarioController.class).findAll()).withSelfRel()));
+        PagedModel<EntityModel<FuncionarioDTO>> pagedModel = assembler.toModel(page, 
+                obj -> EntityModel.of(new FuncionarioDTO(obj),
+                        linkTo(methodOn(FuncionarioController.class).findById(obj.getId())).withSelfRel()));
+        
+        return ResponseEntity.ok(pagedModel);
     }
 
     @GetMapping(value = "/{id}")
@@ -43,9 +43,9 @@ public class FuncionarioController {
         return service.findById(id)
                 .map(obj -> {
                     FuncionarioDTO dto = new FuncionarioDTO(obj);
-                    return ResponseEntity.ok().body(EntityModel.of(dto,
+                    return ResponseEntity.ok(EntityModel.of(dto,
                             linkTo(methodOn(FuncionarioController.class).findById(id)).withSelfRel(),
-                            linkTo(methodOn(FuncionarioController.class).findAll()).withRel("all-funcionarios")));
+                            linkTo(FuncionarioController.class).withRel("all-funcionarios")));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
