@@ -24,6 +24,7 @@ public class ResumoDiario implements Serializable {
    @Getter @Setter
    private int minutosTrabalhados;
    @Getter @Setter
+   @Column(columnDefinition = "integer default 0")
    private TipoDivergencia tipoDivergencia = TipoDivergencia.REGULAR;
    @Getter @Setter
    private int minutosDivergencia;

@@ -69,8 +69,8 @@ public class FuncionarioControllerTest {
         mockMvc.perform(get("/funcionarios/2")
                 .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.error").value("Resource not found"))
-                .andExpect(jsonPath("$.message").value("Resource not found. Id 2"));
+                .andExpect(jsonPath("$.title").value("Resource Not Found"))
+                .andExpect(jsonPath("$.detail").value("Resource not found. Id 2"));
     }
 
     @Test

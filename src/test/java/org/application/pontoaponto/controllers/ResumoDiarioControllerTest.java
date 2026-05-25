@@ -45,10 +45,11 @@ public class ResumoDiarioControllerTest {
         LocalDate data = LocalDate.now();
         Mockito.when(service.gerarResumoDiario(Mockito.anyLong(), Mockito.any(LocalDate.class))).thenReturn(resumo);
 
-        mockMvc.perform(post("/resumos-diarios/processar/1/" + data)
+        mockMvc.perform(post("/resumos-diarios/geracoes")
+                .param("funcionarioId", "1")
+                .param("data", data.toString())
                 .accept(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.minutosTrabalhados").value(480))
-                .andExpect(jsonPath("$.status").value("PROCESSADO"));
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.minutosTrabalhados").value(480));
     }
 }

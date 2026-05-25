@@ -48,8 +48,8 @@ public class FuncionarioController {
     }
 
     @PostMapping
-    public ResponseEntity<FuncionarioDTO> insert(@RequestBody Funcionario obj) {
-        obj = service.insert(obj);
+    public ResponseEntity<FuncionarioDTO> insert(@RequestBody FuncionarioDTO dto) {
+        Funcionario obj = service.insert(dto);
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getId()).toUri();
         return ResponseEntity.created(uri).body(new FuncionarioDTO(obj));
@@ -62,8 +62,8 @@ public class FuncionarioController {
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<FuncionarioDTO> update(@PathVariable Long id, @RequestBody Funcionario obj) {
-        obj = service.update(id, obj);
+    public ResponseEntity<FuncionarioDTO> update(@PathVariable Long id, @RequestBody FuncionarioDTO dto) {
+        Funcionario obj = service.update(id, dto);
         return ResponseEntity.ok().body(new FuncionarioDTO(obj));
     }
 }

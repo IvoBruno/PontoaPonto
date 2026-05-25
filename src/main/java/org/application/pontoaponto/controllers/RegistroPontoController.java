@@ -48,8 +48,8 @@ public class RegistroPontoController {
     }
 
     @PostMapping
-    public ResponseEntity<RegistroPontoDTO> insert(@RequestBody RegistroPonto obj) {
-        obj = service.insert(obj);
+    public ResponseEntity<RegistroPontoDTO> insert(@RequestBody RegistroPontoDTO dto) {
+        RegistroPonto obj = service.insert(dto);
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getId()).toUri();
         return ResponseEntity.created(uri).body(new RegistroPontoDTO(obj));
@@ -62,8 +62,8 @@ public class RegistroPontoController {
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<RegistroPontoDTO> update(@PathVariable Long id, @RequestBody RegistroPonto obj) {
-        obj = service.update(id, obj);
+    public ResponseEntity<RegistroPontoDTO> update(@PathVariable Long id, @RequestBody RegistroPontoDTO dto) {
+        RegistroPonto obj = service.update(id, dto);
         return ResponseEntity.ok().body(new RegistroPontoDTO(obj));
     }
 }

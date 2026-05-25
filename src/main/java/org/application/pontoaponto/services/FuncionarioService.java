@@ -1,6 +1,8 @@
 package org.application.pontoaponto.services;
 
+import org.application.pontoaponto.dtos.FuncionarioDTO;
 import org.application.pontoaponto.entities.Funcionario;
+import org.application.pontoaponto.repositories.EscalaTrabalhoRepository;
 import org.application.pontoaponto.repositories.FuncionarioRepository;
 import org.application.pontoaponto.services.exceptions.DatabaseException;
 import org.application.pontoaponto.services.exceptions.ResourceNotFoundException;
@@ -14,9 +16,11 @@ import java.util.Optional;
 public class FuncionarioService {
 
     private final FuncionarioRepository repository;
+    private final EscalaTrabalhoRepository escalaTrabalhoRepository;
 
-    public FuncionarioService(FuncionarioRepository repository) {
+    public FuncionarioService(FuncionarioRepository repository, EscalaTrabalhoRepository escalaTrabalhoRepository) {
         this.repository = repository;
+        this.escalaTrabalhoRepository = escalaTrabalhoRepository;
     }
 
     public org.springframework.data.domain.Page<Funcionario> findAll(org.springframework.data.domain.Pageable pageable) {
@@ -29,8 +33,9 @@ public class FuncionarioService {
     }
 
     @Transactional
-    public Funcionario insert(Funcionario obj) {
-        return repository.save(obj);
+    public Funcionario insert(FuncionarioDTO dto) {
+        Funcionario entity = fromDTO(dto);
+        return repository.save(entity);
     }
 
     @Transactional
@@ -46,19 +51,31 @@ public class FuncionarioService {
     }
 
     @Transactional
-    public Funcionario update(Long id, Funcionario obj) {
+    public Funcionario update(Long id, FuncionarioDTO dto) {
         try {
             Funcionario entity = repository.getReferenceById(id);
-            updateData(entity, obj);
+            updateData(entity, dto);
             return repository.save(entity);
         } catch (EntityNotFoundException e) {
             throw new ResourceNotFoundException(id);
         }
     }
 
-    private void updateData(Funcionario entity, Funcionario obj) {
-        entity.setNome(obj.getNome());
-        entity.setMatricula(obj.getMatricula());
-        entity.setEscalaTrabalho(obj.getEscalaTrabalho());
+    private void updateData(Funcionario entity, FuncionarioDTO dto) {
+        entity.setNome(dto.nome());
+        entity.setMatricula(dto.matricula());
+        if (dto.escalaTrabalho() != null && dto.escalaTrabalho().id() != null) {
+            entity.setEscalaTrabalho(escalaTrabalhoRepository.getReferenceById(dto.escalaTrabalho().id()));
+        }
+    }
+
+    private Funcionario fromDTO(FuncionarioDTO dto) {
+        Funcionario entity = new Funcionario();
+        entity.setNome(dto.nome());
+        entity.setMatricula(dto.matricula());
+        if (dto.escalaTrabalho() != null && dto.escalaTrabalho().id() != null) {
+            entity.setEscalaTrabalho(escalaTrabalhoRepository.getReferenceById(dto.escalaTrabalho().id()));
+        }
+        return entity;
     }
 }

@@ -49,17 +49,19 @@ public class ResumoDiarioController {
                 linkTo(ResumoDiarioController.class).withRel("all-resumos")));
     }
 
-    @PostMapping(value = "/processar/{funcionarioId}/{data}")
-    public ResponseEntity<ResumoDiarioDTO> processar(
-            @PathVariable Long funcionarioId,
-            @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data) {
+    @PostMapping(value = "/geracoes")
+    public ResponseEntity<ResumoDiarioDTO> gerar(
+            @RequestParam Long funcionarioId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data) {
         ResumoDiario obj = service.gerarResumoDiario(funcionarioId, data);
-        return ResponseEntity.ok().body(new ResumoDiarioDTO(obj));
+        URI uri = ServletUriComponentsBuilder.fromCurrentContextPath().path("/resumos-diarios/{id}")
+                .buildAndExpand(obj.getId()).toUri();
+        return ResponseEntity.created(uri).body(new ResumoDiarioDTO(obj));
     }
 
     @PostMapping
-    public ResponseEntity<ResumoDiarioDTO> insert(@RequestBody ResumoDiario obj) {
-        obj = service.insert(obj);
+    public ResponseEntity<ResumoDiarioDTO> insert(@RequestBody ResumoDiarioDTO dto) {
+        ResumoDiario obj = service.insert(dto);
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getId()).toUri();
         return ResponseEntity.created(uri).body(new ResumoDiarioDTO(obj));
@@ -72,8 +74,8 @@ public class ResumoDiarioController {
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<ResumoDiarioDTO> update(@PathVariable Long id, @RequestBody ResumoDiario obj) {
-        obj = service.update(id, obj);
+    public ResponseEntity<ResumoDiarioDTO> update(@PathVariable Long id, @RequestBody ResumoDiarioDTO dto) {
+        ResumoDiario obj = service.update(id, dto);
         return ResponseEntity.ok().body(new ResumoDiarioDTO(obj));
     }
 }

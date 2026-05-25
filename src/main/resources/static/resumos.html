@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo Diário - Ponto a Ponto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .table-warning { background-color: #fff3cd !important; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">Ponto a Ponto</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/funcionarios.html">Funcionários</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/escalas.html">Escalas de Trabalho</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/registros.html">Registros de Ponto</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/resumos.html">Resumo Diário</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Resumo Diário</h2>
+            <div class="d-flex gap-2 align-items-center">
+                <button class="btn btn-outline-secondary me-2" onclick="recalculateAll()">Recalcular Tudo</button>
+                <label for="filterDate" class="form-label mb-0">Data:</label>
+                <input type="date" id="filterDate" class="form-control" style="width: auto;">
+                <button class="btn btn-primary" onclick="loadResumos()">Filtrar</button>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Funcionário</th>
+                            <th>Data</th>
+                            <th>Trabalhado</th>
+                            <th>Divergência</th>
+                            <th>Minutos Div.</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resumoTableBody">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Details Modal -->
+    <div class="modal fade" id="detailsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detalhamento do Ponto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modalAlert" class="alert d-none" role="alert"></div>
+                    
+                    <p><strong>Funcionário:</strong> <span id="modalFuncName">-</span></p>
+                    <p><strong>Data:</strong> <span id="modalDate">-</span></p>
+                    
+                    <table class="table table-sm mb-3">
+                        <thead>
+                            <tr>
+                                <th>Hora</th>
+                                <th>Tipo Atual</th>
+                                <th>Sugestão</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalTableBody">
+                            <!-- Punches will be loaded here -->
+                        </tbody>
+                    </table>
+
+                    <hr>
+                    <h6>Gestão do Resumo (Sobrescrita Manual)</h6>
+                    <form id="resumoManageForm" class="bg-light p-3 rounded border">
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <label for="tipoDivergenciaSelect" class="form-label small">Tipo de Divergência</label>
+                                <select class="form-select form-select-sm" id="tipoDivergenciaSelect">
+                                    <option value="REGULAR">REGULAR</option>
+                                    <option value="HORA_EXTRA">HORA_EXTRA</option>
+                                    <option value="ATRASO">ATRASO</option>
+                                    <option value="SAIDA_ANTECIPADA">SAIDA_ANTECIPADA</option>
+                                    <option value="FALTA_INJUSTIFICADA">FALTA_INJUSTIFICADA</option>
+                                    <option value="FALTA_JUSTIFICADA">FALTA_JUSTIFICADA</option>
+                                    <option value="INCONSISTENCIA">INCONSISTENCIA</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <label for="statusSelect" class="form-label small">Status</label>
+                                <select class="form-select form-select-sm" id="statusSelect">
+                                    <option value="PENDENTE">PENDENTE</option>
+                                    <option value="PROCESSADO">PROCESSADO</option>
+                                    <option value="APROVADO">APROVADO</option>
+                                    <option value="REPROVADO">REPROVADO</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-primary w-100 mt-2" onclick="saveResumoOverride()">Salvar Alterações de Gestão</button>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button id="btnFixTypes" class="btn btn-warning d-none" onclick="fixPunches()">Corrigir Tipos das Batidas</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_URL = '/resumos-diarios';
+        const REGISTROS_URL = '/registros-ponto';
+        let detailsModal;
+        let originalPunches = []; // Full punch objects from API
+        let suggestedPunches = [];
+        let currentFuncId = null;
+        let currentDate = null;
+        let currentResumo = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            detailsModal = new bootstrap.Modal(document.getElementById('detailsModal'));
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('filterDate').value = today;
+            loadResumos();
+        });
+
+        function formatMinutes(minutes) {
+            const h = Math.floor(Math.abs(minutes) / 60);
+            const m = Math.abs(minutes) % 60;
+            const sign = minutes < 0 ? '-' : '';
+            return `${sign}${h}h ${m}m`;
+        }
+
+        async function loadResumos() {
+            try {
+                const response = await fetch(API_URL + '?size=1000');
+                const data = await response.json();
+                const tableBody = document.getElementById('resumoTableBody');
+                tableBody.innerHTML = '';
+
+                const resumos = data._embedded ? data._embedded.resumoDiarioDTOList : [];
+                const selectedDate = document.getElementById('filterDate').value;
+
+                const filteredResumos = resumos.filter(r => r.data === selectedDate);
+
+                if (filteredResumos.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="7" class="text-center">Nenhum resumo encontrado.</td></tr>';
+                    return;
+                }
+
+                filteredResumos.sort((a,b) => a.funcionario.nome.localeCompare(b.funcionario.nome));
+
+                filteredResumos.forEach(res => {
+                    const funcName = res.funcionario ? res.funcionario.nome : 'N/A';
+                    const funcId = res.funcionario ? res.funcionario.id : null;
+                    const displayDate = new Date(res.data + 'T12:00:00').toLocaleDateString('pt-BR');
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${funcName}</td>
+                        <td>${displayDate}</td>
+                        <td>${formatMinutes(res.minutosTrabalhados)}</td>
+                        <td><span class="badge ${res.tipoDivergencia === 'REGULAR' ? 'bg-success' : 'bg-warning'}">${res.tipoDivergencia}</span></td>
+                        <td>${res.minutosDivergencia !== 0 ? formatMinutes(res.minutosDivergencia) : '-'}</td>
+                        <td><span class="badge ${getStatusBadge(res.status)}">${res.status}</span></td>
+                        <td>
+                            ${funcId ? `<button class="btn btn-sm btn-outline-primary" onclick="viewDetails(${funcId}, '${funcName}', '${res.data}')">Ver Detalhes</button>` : '-'}
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Erro ao carregar resumos:', error);
+            }
+        }
+
+        async function viewDetails(funcId, funcName, date) {
+            currentFuncId = funcId;
+            currentDate = date;
+            document.getElementById('modalFuncName').innerText = funcName;
+            document.getElementById('modalDate').innerText = new Date(date + 'T12:00:00').toLocaleDateString('pt-BR');
+            const tableBody = document.getElementById('modalTableBody');
+            const modalAlert = document.getElementById('modalAlert');
+            const btnFix = document.getElementById('btnFixTypes');
+            
+            tableBody.innerHTML = '<tr><td colspan="3" class="text-center">Carregando...</td></tr>';
+            modalAlert.classList.add('d-none');
+            btnFix.classList.add('d-none');
+            
+            detailsModal.show();
+
+            try {
+                // Fetch current summary
+                const resResponse = await fetch(API_URL + '?size=1000');
+                const resData = await resResponse.json();
+                const resumosList = resData._embedded ? resData._embedded.resumoDiarioDTOList : [];
+                currentResumo = resumosList.find(r => r.funcionario.id === funcId && r.data === date);
+
+                if (currentResumo) {
+                    document.getElementById('tipoDivergenciaSelect').value = currentResumo.tipoDivergencia;
+                    document.getElementById('statusSelect').value = currentResumo.status;
+                }
+
+                // Fetch punches
+                const response = await fetch(REGISTROS_URL + '?size=1000');
+                const data = await response.json();
+                const registros = data._embedded ? data._embedded.registroPontoDTOList : [];
+                
+                originalPunches = registros.filter(reg => 
+                    reg.funcionario && reg.funcionario.id === funcId && 
+                    reg.dataHora.startsWith(date)
+                ).sort((a, b) => a.dataHora.localeCompare(b.dataHora));
+
+                tableBody.innerHTML = '';
+                if (originalPunches.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="3" class="text-center small text-muted">Nenhum registro encontrado.</td></tr>';
+                } else {
+                    const order = ['ENTRADA', 'SAIDA_PAUSA', 'RETORNO_PAUSA', 'SAIDA'];
+                    let needsFix = false;
+                    suggestedPunches = [];
+
+                    originalPunches.forEach((reg, index) => {
+                        let suggestion = originalPunches.length === 2 ? (index === 0 ? 'ENTRADA' : 'SAIDA') : (order[index] || 'INCONSISTENCIA');
+                        if (reg.tipoRegistro !== suggestion) needsFix = true;
+                        
+                        // Clone original object and update only type for suggestion
+                        suggestedPunches.push({ ...reg, tipoRegistro: suggestion });
+
+                        const time = reg.dataHora.split('T')[1].substring(0, 5);
+                        tableBody.innerHTML += `
+                            <tr class="${reg.tipoRegistro !== suggestion ? 'table-warning text-dark' : ''}">
+                                <td>${time}</td>
+                                <td>${reg.tipoRegistro}</td>
+                                <td><strong>${suggestion}</strong></td>
+                            </tr>
+                        `;
+                    });
+
+                    if (originalPunches.length % 2 !== 0) {
+                        modalAlert.innerText = 'Erro: Número ímpar de batidas.';
+                        modalAlert.className = 'alert alert-danger py-2 small';
+                        modalAlert.classList.remove('d-none');
+                    } else if (needsFix) {
+                        modalAlert.innerText = 'Aviso: Batidas com tipos inconsistentes.';
+                        modalAlert.className = 'alert alert-warning text-dark py-2 small';
+                        modalAlert.classList.remove('d-none');
+                        btnFix.classList.remove('d-none');
+                    } else {
+                        modalAlert.innerText = 'Sequência de batidas regular.';
+                        modalAlert.className = 'alert alert-success py-2 small';
+                        modalAlert.classList.remove('d-none');
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao carregar detalhes:', error);
+            }
+        }
+
+        async function saveResumoOverride() {
+            if (!currentResumo) return alert('Resumo não disponível para edição.');
+            
+            const payload = {
+                ...currentResumo,
+                tipoDivergencia: document.getElementById('tipoDivergenciaSelect').value,
+                status: document.getElementById('statusSelect').value
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/${currentResumo.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    alert('Alterações de gestão salvas!');
+                    detailsModal.hide();
+                    loadResumos();
+                } else {
+                    const err = await response.json();
+                    alert('Erro ao salvar alterações: ' + (err.detail || 'Erro desconhecido'));
+                }
+            } catch (error) {
+                console.error('Erro ao salvar override:', error);
+                alert('Erro de conexão ao salvar.');
+            }
+        }
+
+        async function fixPunches() {
+            if (!confirm('Deseja aplicar a correção automática das batidas?')) return;
+            const btnFix = document.getElementById('btnFixTypes');
+            btnFix.disabled = true;
+            btnFix.innerText = 'Corrigindo...';
+
+            try {
+                for (const punch of suggestedPunches) {
+                    // Send the full punch object back to ensure DTO validation passes
+                    const response = await fetch(`${REGISTROS_URL}/${punch.id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(punch)
+                    });
+                    if (!response.ok) {
+                        const err = await response.json();
+                        throw new Error(`Batida ${punch.id}: ${err.detail || 'Erro no servidor'}`);
+                    }
+                }
+                
+                // Recalculate
+                const recalcResponse = await fetch(`/resumos-diarios/geracoes?funcionarioId=${currentFuncId}&data=${currentDate}`, { method: 'POST' });
+                if (!recalcResponse.ok) throw new Error('Falha ao recalcular resumo final.');
+
+                alert('Batidas corrigidas e resumo recalculado!');
+                detailsModal.hide();
+                loadResumos();
+            } catch (error) {
+                console.error('Erro ao corrigir:', error);
+                alert('Ocorreu um erro: ' + error.message);
+            } finally {
+                btnFix.disabled = false;
+                btnFix.innerText = 'Corrigir Tipos das Batidas';
+            }
+        }
+
+        async function recalculateAll() {
+            const selectedDate = document.getElementById('filterDate').value;
+            if (!selectedDate) return alert('Selecione uma data.');
+            try {
+                const responseFuncs = await fetch('/funcionarios?size=1000');
+                const dataFuncs = await responseFuncs.json();
+                const funcs = dataFuncs._embedded ? dataFuncs._embedded.funcionarioDTOList : [];
+                for (const f of funcs) {
+                    await fetch(`/resumos-diarios/geracoes?funcionarioId=${f.id}&data=${selectedDate}`, { method: 'POST' });
+                }
+                loadResumos();
+                alert('Resumos recalculados para todos os funcionários!');
+            } catch (error) {
+                console.error('Erro ao recalcular:', error);
+                alert('Erro ao processar recalculação geral.');
+            }
+        }
+
+        function getStatusBadge(status) {
+            switch(status) {
+                case 'PROCESSADO': return 'bg-info';
+                case 'APROVADO': return 'bg-success';
+                case 'PENDENTE': return 'bg-warning text-dark';
+                case 'REPROVADO': return 'bg-danger';
+                default: return 'bg-secondary';
+            }
+        }
+    </script>
+</body>
+</html>

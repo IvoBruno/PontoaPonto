@@ -1,5 +1,6 @@
 package org.application.pontoaponto.services;
 
+import org.application.pontoaponto.dtos.EscalaTrabalhoDTO;
 import org.application.pontoaponto.entities.EscalaTrabalho;
 import org.application.pontoaponto.repositories.EscalaTrabalhoRepository;
 import org.application.pontoaponto.services.exceptions.DatabaseException;
@@ -29,8 +30,9 @@ public class EscalaTrabalhoService {
     }
 
     @Transactional
-    public EscalaTrabalho insert(EscalaTrabalho obj) {
-        return repository.save(obj);
+    public EscalaTrabalho insert(EscalaTrabalhoDTO dto) {
+        EscalaTrabalho entity = fromDTO(dto);
+        return repository.save(entity);
     }
 
     @Transactional
@@ -46,19 +48,27 @@ public class EscalaTrabalhoService {
     }
 
     @Transactional
-    public EscalaTrabalho update(Long id, EscalaTrabalho obj) {
+    public EscalaTrabalho update(Long id, EscalaTrabalhoDTO dto) {
         try {
             EscalaTrabalho entity = repository.getReferenceById(id);
-            updateData(entity, obj);
+            updateData(entity, dto);
             return repository.save(entity);
         } catch (EntityNotFoundException e) {
             throw new ResourceNotFoundException(id);
         }
     }
 
-    private void updateData(EscalaTrabalho entity, EscalaTrabalho obj) {
-        entity.setDescricao(obj.getDescricao());
-        entity.setCargaHorariaMinutos(obj.getCargaHorariaMinutos());
-        entity.setMinutosTolerancia(obj.getMinutosTolerancia());
+    private void updateData(EscalaTrabalho entity, EscalaTrabalhoDTO dto) {
+        entity.setDescricao(dto.descricao());
+        entity.setCargaHorariaMinutos(dto.cargaHorariaMinutos());
+        entity.setMinutosTolerancia(dto.minutosTolerancia());
+    }
+
+    private EscalaTrabalho fromDTO(EscalaTrabalhoDTO dto) {
+        EscalaTrabalho entity = new EscalaTrabalho();
+        entity.setDescricao(dto.descricao());
+        entity.setCargaHorariaMinutos(dto.cargaHorariaMinutos());
+        entity.setMinutosTolerancia(dto.minutosTolerancia());
+        return entity;
     }
 }

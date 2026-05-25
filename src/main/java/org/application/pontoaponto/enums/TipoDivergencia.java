@@ -1,13 +1,13 @@
 package org.application.pontoaponto.enums;
 
 public enum TipoDivergencia {
+   REGULAR(0),
    HORA_EXTRA(1),
    ATRASO(2),
    SAIDA_ANTECIPADA(3),
    FALTA_INJUSTIFICADA(4),
    FALTA_JUSTIFICADA(5),
-   INCONSISTENCIA(6),
-   REGULAR(7);
+   INCONSISTENCIA(6);
 
    private final int valor;
     TipoDivergencia(int valor) {

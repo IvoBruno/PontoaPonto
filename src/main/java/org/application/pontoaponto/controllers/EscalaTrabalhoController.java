@@ -48,8 +48,8 @@ public class EscalaTrabalhoController {
     }
 
     @PostMapping
-    public ResponseEntity<EscalaTrabalhoDTO> insert(@RequestBody EscalaTrabalho obj) {
-        obj = service.insert(obj);
+    public ResponseEntity<EscalaTrabalhoDTO> insert(@RequestBody EscalaTrabalhoDTO dto) {
+        EscalaTrabalho obj = service.insert(dto);
         URI uri = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}")
                 .buildAndExpand(obj.getId()).toUri();
         return ResponseEntity.created(uri).body(new EscalaTrabalhoDTO(obj));
@@ -62,8 +62,8 @@ public class EscalaTrabalhoController {
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<EscalaTrabalhoDTO> update(@PathVariable Long id, @RequestBody EscalaTrabalho obj) {
-        obj = service.update(id, obj);
+    public ResponseEntity<EscalaTrabalhoDTO> update(@PathVariable Long id, @RequestBody EscalaTrabalhoDTO dto) {
+        EscalaTrabalho obj = service.update(id, dto);
         return ResponseEntity.ok().body(new EscalaTrabalhoDTO(obj));
     }
 }

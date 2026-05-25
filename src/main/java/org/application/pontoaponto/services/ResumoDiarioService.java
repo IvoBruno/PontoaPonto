@@ -1,5 +1,6 @@
 package org.application.pontoaponto.services;
 
+import org.application.pontoaponto.dtos.ResumoDiarioDTO;
 import org.application.pontoaponto.entities.Funcionario;
 import org.application.pontoaponto.entities.RegistroPonto;
 import org.application.pontoaponto.entities.ResumoDiario;
@@ -47,8 +48,9 @@ public class ResumoDiarioService {
     }
 
     @Transactional
-    public ResumoDiario insert(ResumoDiario obj) {
-        return repository.save(obj);
+    public ResumoDiario insert(ResumoDiarioDTO dto) {
+        ResumoDiario entity = fromDTO(dto);
+        return repository.save(entity);
     }
 
     @Transactional
@@ -64,10 +66,10 @@ public class ResumoDiarioService {
     }
 
     @Transactional
-    public ResumoDiario update(Long id, ResumoDiario obj) {
+    public ResumoDiario update(Long id, ResumoDiarioDTO dto) {
         try {
             ResumoDiario entity = repository.getReferenceById(id);
-            updateData(entity, obj);
+            updateData(entity, dto);
             return repository.save(entity);
         } catch (EntityNotFoundException e) {
             throw new ResourceNotFoundException(id);
@@ -132,12 +134,27 @@ public class ResumoDiarioService {
         return TipoDivergencia.REGULAR;
     }
 
-    private void updateData(ResumoDiario entity, ResumoDiario obj) {
-        entity.setFuncionario(obj.getFuncionario());
-        entity.setData(obj.getData());
-        entity.setMinutosTrabalhados(obj.getMinutosTrabalhados());
-        entity.setTipoDivergencia(obj.getTipoDivergencia());
-        entity.setMinutosDivergencia(obj.getMinutosDivergencia());
-        entity.setStatus(obj.getStatus());
+    private void updateData(ResumoDiario entity, ResumoDiarioDTO dto) {
+        if (dto.funcionario() != null && dto.funcionario().id() != null) {
+            entity.setFuncionario(funcionarioRepository.getReferenceById(dto.funcionario().id()));
+        }
+        entity.setData(dto.data());
+        entity.setMinutosTrabalhados(dto.minutosTrabalhados());
+        entity.setTipoDivergencia(dto.tipoDivergencia());
+        entity.setMinutosDivergencia(dto.minutosDivergencia());
+        entity.setStatus(dto.status());
+    }
+
+    private ResumoDiario fromDTO(ResumoDiarioDTO dto) {
+        ResumoDiario entity = new ResumoDiario();
+        if (dto.funcionario() != null && dto.funcionario().id() != null) {
+            entity.setFuncionario(funcionarioRepository.getReferenceById(dto.funcionario().id()));
+        }
+        entity.setData(dto.data());
+        entity.setMinutosTrabalhados(dto.minutosTrabalhados());
+        entity.setTipoDivergencia(dto.tipoDivergencia());
+        entity.setMinutosDivergencia(dto.minutosDivergencia());
+        entity.setStatus(dto.status());
+        return entity;
     }
 }

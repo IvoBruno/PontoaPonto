@@ -1,6 +1,8 @@
 package org.application.pontoaponto.services;
 
+import org.application.pontoaponto.dtos.RegistroPontoDTO;
 import org.application.pontoaponto.entities.RegistroPonto;
+import org.application.pontoaponto.repositories.FuncionarioRepository;
 import org.application.pontoaponto.repositories.RegistroPontoRepository;
 import org.application.pontoaponto.services.exceptions.DatabaseException;
 import org.application.pontoaponto.services.exceptions.ResourceNotFoundException;
@@ -14,9 +16,11 @@ import java.util.Optional;
 public class RegistroPontoService {
 
     private final RegistroPontoRepository repository;
+    private final FuncionarioRepository funcionarioRepository;
 
-    public RegistroPontoService(RegistroPontoRepository repository) {
+    public RegistroPontoService(RegistroPontoRepository repository, FuncionarioRepository funcionarioRepository) {
         this.repository = repository;
+        this.funcionarioRepository = funcionarioRepository;
     }
 
     public org.springframework.data.domain.Page<RegistroPonto> findAll(org.springframework.data.domain.Pageable pageable) {
@@ -29,8 +33,9 @@ public class RegistroPontoService {
     }
 
     @Transactional
-    public RegistroPonto insert(RegistroPonto obj) {
-        return repository.save(obj);
+    public RegistroPonto insert(RegistroPontoDTO dto) {
+        RegistroPonto entity = fromDTO(dto);
+        return repository.save(entity);
     }
 
     @Transactional
@@ -46,18 +51,37 @@ public class RegistroPontoService {
     }
 
     @Transactional
-    public RegistroPonto update(Long id, RegistroPonto obj) {
+    public RegistroPonto update(Long id, RegistroPontoDTO dto) {
         try {
             RegistroPonto entity = repository.getReferenceById(id);
-            updateData(entity, obj);
+            updateData(entity, dto);
             return repository.save(entity);
         } catch (EntityNotFoundException e) {
             throw new ResourceNotFoundException(id);
         }
     }
 
-    private void updateData(RegistroPonto entity, RegistroPonto obj) {
-        entity.setFuncionario(obj.getFuncionario());
-        entity.setTipoRegistro(obj.getTipoRegistro());
+    private void updateData(RegistroPonto entity, RegistroPontoDTO dto) {
+        if (dto.funcionario() != null && dto.funcionario().id() != null) {
+            entity.setFuncionario(funcionarioRepository.getReferenceById(dto.funcionario().id()));
+        }
+        entity.setTipoRegistro(dto.tipoRegistro());
+        if (dto.dataHora() != null) {
+            entity.setDataHora(dto.dataHora());
+        }
+    }
+
+    private RegistroPonto fromDTO(RegistroPontoDTO dto) {
+        RegistroPonto entity = new RegistroPonto();
+        if (dto.funcionario() != null && dto.funcionario().id() != null) {
+            entity.setFuncionario(funcionarioRepository.getReferenceById(dto.funcionario().id()));
+        }
+        entity.setTipoRegistro(dto.tipoRegistro());
+        if (dto.dataHora() != null) {
+            entity.setDataHora(dto.dataHora());
+        } else {
+            entity.setDataHora(java.time.LocalDateTime.now());
+        }
+        return entity;
     }
 }

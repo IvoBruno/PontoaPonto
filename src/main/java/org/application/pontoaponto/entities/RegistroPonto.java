@@ -18,7 +18,7 @@ public class RegistroPonto implements Serializable {
    @ManyToOne
    @JoinColumn(name = "cod_func")
    private Funcionario funcionario;
-   @Getter
+   @Getter @Setter
    private LocalDateTime dataHora;
    @Getter @Setter
    private TipoRegistro  tipoRegistro;
