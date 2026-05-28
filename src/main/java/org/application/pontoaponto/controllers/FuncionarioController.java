@@ -47,6 +47,12 @@ public class FuncionarioController {
                 linkTo(FuncionarioController.class).withRel("all-funcionarios")));
     }
 
+    @GetMapping(value = "/search-name/{id}")
+    public ResponseEntity<String> findNomeById(@PathVariable Long id) {
+        String nome = service.findNomeById(id);
+        return ResponseEntity.ok().body(nome);
+    }
+
     @PostMapping
     public ResponseEntity<FuncionarioDTO> insert(@RequestBody FuncionarioDTO dto) {
         Funcionario obj = service.insert(dto);

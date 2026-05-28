@@ -32,6 +32,11 @@ public class FuncionarioService {
         return obj.orElseThrow(() -> new ResourceNotFoundException(id));
     }
 
+    @Transactional(readOnly = true)
+    public String findNomeById(Long id) {
+        return repository.findNomeByIdNative(id);
+    }
+
     @Transactional
     public Funcionario insert(FuncionarioDTO dto) {
         Funcionario entity = fromDTO(dto);

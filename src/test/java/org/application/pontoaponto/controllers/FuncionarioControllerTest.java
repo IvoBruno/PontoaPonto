@@ -86,4 +86,14 @@ public class FuncionarioControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.nome").value("João Silva"));
     }
+
+    @Test
+    void findNomeByIdShouldReturnNameWhenIdExists() throws Exception {
+        Mockito.when(service.findNomeById(1L)).thenReturn("João Silva");
+
+        mockMvc.perform(get("/funcionarios/search-name/1")
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().string("João Silva"));
+    }
 }

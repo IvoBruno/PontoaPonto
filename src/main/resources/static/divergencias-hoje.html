@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divergências de Hoje - Ponto a Ponto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">Ponto a Ponto</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="/funcionarios.html">Funcionários</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/escalas.html">Escalas de Trabalho</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/registros.html">Registros de Ponto</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/resumos.html">Resumo Diário</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/relatorio-detalhado.html">Relatório Detalhado</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/divergencias-hoje.html">Divergências Hoje</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Divergências do Dia de Hoje</h2>
+            <button class="btn btn-primary" onclick="loadDivergencias()">Atualizar</button>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Funcionário</th>
+                            <th>Data</th>
+                            <th>Minutos de Divergência</th>
+                        </tr>
+                    </thead>
+                    <tbody id="divergenciasTableBody">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        async function loadDivergencias() {
+            try {
+                const response = await fetch('/divergencias-hoje');
+                const data = await response.json();
+                const tableBody = document.getElementById('divergenciasTableBody');
+                tableBody.innerHTML = '';
+
+                if (data.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">Nenhuma divergência encontrada para hoje.</td></tr>';
+                    return;
+                }
+
+                data.forEach(item => {
+                    const row = `
+                        <tr>
+                            <td>${item.nome}</td>
+                            <td>${item.data}</td>
+                            <td><span class="text-danger fw-bold">${item.minutosDivergencia}</span></td>
+                        </tr>
+                    `;
+                    tableBody.innerHTML += row;
+                });
+            } catch (error) {
+                console.error('Erro ao carregar divergências:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadDivergencias);
+    </script>
+</body>
+</html>

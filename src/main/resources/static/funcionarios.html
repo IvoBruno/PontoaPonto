@@ -16,6 +16,8 @@
                     <li class="nav-item"><a class="nav-link" href="/escalas.html">Escalas de Trabalho</a></li>
                     <li class="nav-item"><a class="nav-link" href="/registros.html">Registros de Ponto</a></li>
                     <li class="nav-item"><a class="nav-link" href="/resumos.html">Resumo Diário</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/relatorio-detalhado.html">Relatório Detalhado</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/divergencias-hoje.html">Divergências Hoje</a></li>
                 </ul>
             </div>
         </div>
@@ -25,6 +27,18 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2>Funcionários</h2>
             <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#funcionarioModal" onclick="clearForm()">Novo Funcionário</button>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="number" id="searchId" class="form-control" placeholder="Buscar nome por ID do Funcionário...">
+                    <button class="btn btn-outline-primary" type="button" onclick="searchFuncionarioName()">Buscar</button>
+                </div>
+            </div>
+            <div id="searchResult" class="col-md-6 d-flex align-items-center">
+                <!-- Search result will appear here -->
+            </div>
         </div>
 
         <div class="card shadow-sm">
@@ -212,6 +226,30 @@
                 } catch (error) {
                     console.error('Erro ao excluir funcionário:', error);
                 }
+            }
+        }
+
+        async function searchFuncionarioName() {
+            const id = document.getElementById('searchId').value;
+            const resultDiv = document.getElementById('searchResult');
+            
+            if (!id) {
+                resultDiv.innerHTML = '<span class="text-danger">Por favor, insira um ID.</span>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/search-name/${id}`);
+                const nome = await response.text();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `<strong>Nome encontrado:</strong> <span class="ms-2 text-primary">${nome}</span>`;
+                } else {
+                    resultDiv.innerHTML = `<span class="text-danger">Erro: ${nome}</span>`;
+                }
+            } catch (error) {
+                console.error('Erro ao buscar nome do funcionário:', error);
+                resultDiv.innerHTML = '<span class="text-danger">Erro ao realizar a busca.</span>';
             }
         }
     </script>
