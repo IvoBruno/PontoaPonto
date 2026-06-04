@@ -23,10 +23,10 @@ public class ResumoDiario implements Serializable {
    private LocalDate data;
    @Getter @Setter
    private int minutosTrabalhados;
-   @Getter @Setter
+   @Getter
    @Column(columnDefinition = "integer default 0")
    private TipoDivergencia tipoDivergencia = TipoDivergencia.REGULAR;
-   @Getter @Setter
+   @Getter
    private int minutosDivergencia;
    @Getter @Setter
    private StatusResumo status = StatusResumo.PENDENTE;
@@ -38,9 +38,24 @@ public class ResumoDiario implements Serializable {
       this.funcionario = funcionario;
       this.data = data;
       this.status = status;
-      this.minutosDivergencia = minutosDivergencia;
       this.tipoDivergencia = tipoDivergencia;
+      this.setMinutosDivergencia(minutosDivergencia);
       this.minutosTrabalhados = minutosTrabalhados;
+   }
+
+   public void setTipoDivergencia(TipoDivergencia tipoDivergencia) {
+      this.tipoDivergencia = tipoDivergencia;
+      if (tipoDivergencia == TipoDivergencia.FALTA_JUSTIFICADA) {
+         this.minutosDivergencia = 0;
+      }
+   }
+
+   public void setMinutosDivergencia(int minutosDivergencia) {
+      if (this.tipoDivergencia == TipoDivergencia.FALTA_JUSTIFICADA) {
+         this.minutosDivergencia = 0;
+      } else {
+         this.minutosDivergencia = minutosDivergencia;
+      }
    }
 
    @Override
